@@ -43,6 +43,8 @@ class Menu {
         case '6':
           _remover();
         case '7':
+          _gerenciarLimites();
+        case '8':
           await _mostrarResumo();
         default:
           print('⚠️  Opção inválida. Escolha um dos números do menu.');
@@ -78,6 +80,7 @@ class Menu {
       '✅ ${tipo.nome} cadastrada com o ID ${nova.id}: ${nova.descricao}, '
       '${formatarReais(nova.valor)} em ${nova.categoria}.',
     );
+    _avisarSePassouDoLimite(nova);
   }
 
   void _listar() {
@@ -159,6 +162,7 @@ class Menu {
       '✅ ${editada.tipo.nome} ${editada.id} atualizada: ${editada.descricao}, '
       '${formatarReais(editada.valor)} em ${editada.categoria}.',
     );
+    _avisarSePassouDoLimite(editada);
   }
 
   /// Aceita também uma resposta vazia, que devolve null.
@@ -187,6 +191,74 @@ class Menu {
       '✅ ${escolhida.tipo.nome} removida. '
       'Saldo atual: ${formatarReais(_gerenciador.saldo)}.',
     );
+  }
+
+  void _avisarSePassouDoLimite(Movimentacao movimentacao) {
+    if (movimentacao.ehReceita) return;
+    final excesso = _gerenciador.excessoDoLimite(movimentacao.categoria);
+    if (excesso > 0) {
+      print(
+        '🚨 Atenção: ${movimentacao.categoria} passou do limite em '
+        '${formatarReais(excesso)}.',
+      );
+    }
+  }
+
+  void _gerenciarLimites() {
+    mostrarTitulo('LIMITES POR CATEGORIA');
+    mostrarLimites(_gerenciador.limites, _gerenciador.gastosPorCategoria());
+
+    print('');
+    mostrarOpcoes(['Definir ou alterar um limite', 'Remover um limite']);
+    print('  0 - Voltar');
+    final opcao = perguntar(
+      'Escolha uma opção: ',
+      (resposta) => lerInteiro(resposta, maximo: 2),
+    );
+
+    switch (opcao) {
+      case 1:
+        _definirLimite();
+      case 2:
+        _removerLimite();
+    }
+  }
+
+  void _definirLimite() {
+    final opcoes = _gerenciador.categoriasPara(TipoMovimentacao.despesa);
+    print('Categorias:');
+    mostrarOpcoes(opcoes);
+    final resposta = perguntar(
+      'Categoria (número ou outro nome): ',
+      (resposta) => lerCategoria(resposta, opcoes),
+    );
+    final valor = perguntar('Limite em reais (ex.: 500): ', lerValor);
+
+    final categoria = _gerenciador.definirLimite(resposta, valor);
+    print('✅ Limite de $categoria: ${formatarReais(valor)}.');
+
+    final excesso = _gerenciador.excessoDoLimite(categoria);
+    if (excesso > 0) {
+      print('🚨 Os gastos atuais já passam em ${formatarReais(excesso)}.');
+    }
+  }
+
+  void _removerLimite() {
+    final categorias = _gerenciador.limites.keys.toList();
+    if (categorias.isEmpty) {
+      print('Não há limite para remover.');
+      return;
+    }
+    mostrarOpcoes(categorias);
+    final numero = perguntar(
+      'Número do limite para remover (0 para voltar): ',
+      (resposta) => lerInteiro(resposta, maximo: categorias.length),
+    );
+    if (numero == 0) return;
+
+    final categoria = categorias[numero - 1];
+    _gerenciador.removerLimite(categoria);
+    print('✅ Limite de $categoria removido.');
   }
 
   Future<void> _mostrarResumo() async {

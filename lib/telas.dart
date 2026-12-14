@@ -22,7 +22,8 @@ void mostrarMenu() {
   print('  4 - 🔎 Filtrar movimentações');
   print('  5 - 📝 Editar movimentação');
   print('  6 - ❌ Remover movimentação');
-  print('  7 - 📊 Ver resumo financeiro');
+  print('  7 - 🎯 Limites por categoria');
+  print('  8 - 📊 Ver resumo financeiro');
   print('  0 - 👋 Sair');
   print('------------------------------------------');
 }
@@ -73,7 +74,31 @@ void mostrarResumo(ResumoFinanceiro resumo) {
     return;
   }
   resumo.gastosPorCategoria.forEach((categoria, gasto) {
-    print(_total(categoria, gasto));
+    final limite = resumo.limites[categoria];
+    if (limite == null) {
+      print(_total(categoria, gasto));
+    } else {
+      final aviso = gasto > limite ? ' 🚨 passou!' : '';
+      print(
+        '${_total(categoria, gasto)}  '
+        '(limite: ${formatarReais(limite)})$aviso',
+      );
+    }
+  });
+}
+
+/// Mostra os limites definidos e quanto já foi gasto em cada um.
+void mostrarLimites(Map<String, double> limites, Map<String, double> gastos) {
+  if (limites.isEmpty) {
+    print('Nenhum limite definido.');
+    return;
+  }
+  limites.forEach((categoria, limite) {
+    final gasto = gastos[categoria] ?? 0;
+    print(
+      '  $categoria: gastou ${formatarReais(gasto)} '
+      'de ${formatarReais(limite)}${gasto > limite ? ' 🚨' : ''}',
+    );
   });
 }
 

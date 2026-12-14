@@ -101,7 +101,7 @@ void main() {
       ...salario,
       ...mercado,
       ...['2', 'Viagem de férias', '1.800', 'Viagem'],
-      '7',
+      '8',
       '0',
     ]);
     final carregando = saida.indexOf('Carregando o resumo financeiro');
@@ -130,6 +130,23 @@ void main() {
       contains('Despesa 1 atualizada: Compra do mês, R\$ 400,00 em'),
     );
     expect(saida.split('>> ').last, contains('-R\$ 400,00'));
+  });
+
+  test('avisa quando a categoria passa do limite', () async {
+    final saida = await executar([
+      ...['7', '1', 'Lazer', '100'],
+      ...['2', 'Cinema', '100', 'lazer'], // igual ao limite: sem aviso
+      ...['2', 'Show', '50,25', 'lazer'],
+      '8',
+      ...['7', '2', '1'],
+      ...['2', 'Parque', '10', 'lazer'], // sem limite: sem aviso
+      '0',
+    ]);
+    expect(saida, contains('Limite de Lazer: R\$ 100,00'));
+    expect('passou do limite'.allMatches(saida).length, 1);
+    expect(saida, contains('Lazer passou do limite em R\$ 50,25'));
+    expect(saida, matches(r'Lazer +R\$ 150,25  \(limite: R\$ 100,00\)'));
+    expect(saida, contains('Limite de Lazer removido'));
   });
 
   test('encerra com mensagem quando a entrada acaba no meio', () async {

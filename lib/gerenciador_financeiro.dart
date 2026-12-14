@@ -5,6 +5,7 @@ import 'resumo_financeiro.dart';
 /// Regras do sistema: guarda as movimentações em memória e faz os cálculos.
 class GerenciadorFinanceiro {
   final List<Movimentacao> _movimentacoes = [];
+  final Map<String, double> _limites = {};
   int _proximoId = 1;
 
   /// Movimentações na ordem de cadastro. Quem recebe a lista não pode alterá-la.
@@ -90,7 +91,34 @@ class GerenciadorFinanceiro {
   List<String> categoriasPara(TipoMovimentacao tipo) => {
     ...?categoriasSugeridas[tipo],
     for (final m in filtrarPorTipo(tipo)) m.categoria,
+    if (tipo == TipoMovimentacao.despesa) ..._limites.keys,
   }.toList();
+
+  /// Limites de gasto definidos pelo usuário, por categoria.
+  Map<String, double> get limites => Map.unmodifiable(_limites);
+
+  /// Define o máximo que o usuário quer gastar em uma categoria e devolve o
+  /// nome padronizado dela. Um novo limite substitui o anterior.
+  String definirLimite(String categoria, double valor) {
+    final nome = _padronizarCategoria(categoria);
+    if (nome.isEmpty) {
+      throw ErroFinanceiro('A categoria não pode ficar vazia.');
+    }
+    Movimentacao.validarValor(valor);
+    _limites[nome] = valor;
+    return nome;
+  }
+
+  void removerLimite(String categoria) => _limites.remove(categoria);
+
+  /// Quanto os gastos da categoria passaram do limite. Devolve 0 quando não
+  /// passaram ou quando ela não tem limite.
+  double excessoDoLimite(String categoria) {
+    final limite = _limites[categoria];
+    final gasto = gastosPorCategoria()[categoria] ?? 0;
+    if (limite == null || gasto <= limite) return 0;
+    return gasto - limite;
+  }
 
   double get totalReceitas => _centavosDe(TipoMovimentacao.receita) / 100;
 
@@ -126,6 +154,7 @@ class GerenciadorFinanceiro {
       totalDespesas: totalDespesas,
       saldo: saldo,
       gastosPorCategoria: gastosPorCategoria(),
+      limites: limites,
     );
   }
 
@@ -145,6 +174,7 @@ class GerenciadorFinanceiro {
 
     final conhecidas = [
       ...categoriasUsadas,
+      ..._limites.keys,
       for (final sugeridas in categoriasSugeridas.values) ...sugeridas,
     ];
     for (final conhecida in conhecidas) {

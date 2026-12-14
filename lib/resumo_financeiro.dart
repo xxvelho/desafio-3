@@ -4,11 +4,13 @@ class ResumoFinanceiro {
   final double totalDespesas;
   final double saldo;
   final Map<String, double> gastosPorCategoria;
+  final Map<String, double> limites;
 
   ResumoFinanceiro({
     required this.totalReceitas,
     required this.totalDespesas,
     required this.saldo,
     required this.gastosPorCategoria,
+    required this.limites,
   });
 }

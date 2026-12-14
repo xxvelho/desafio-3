@@ -158,6 +158,47 @@ void main() {
     });
   });
 
+  group('limites por categoria', () {
+    test('calculam quanto os gastos passaram', () {
+      expect(gerenciador.definirLimite('alimentacao', 100), 'Alimentação');
+      despesa(99.9);
+      expect(gerenciador.excessoDoLimite('Alimentação'), 0);
+      despesa(0.1);
+      expect(gerenciador.excessoDoLimite('Alimentação'), 0);
+      despesa(25);
+      expect(gerenciador.excessoDoLimite('Alimentação'), 25);
+    });
+
+    test('receitas não contam e categorias sem limite não avisam', () {
+      gerenciador.definirLimite('Presente', 50);
+      receita(500, 'Presente');
+      despesa(1000, 'Moradia');
+      expect(gerenciador.excessoDoLimite('Presente'), 0);
+      expect(gerenciador.excessoDoLimite('Moradia'), 0);
+    });
+
+    test('podem ser trocados e removidos', () {
+      gerenciador.definirLimite('Lazer', 50);
+      gerenciador.definirLimite('LAZER', 80);
+      expect(gerenciador.limites, {'Lazer': 80.0});
+      gerenciador.removerLimite('Lazer');
+      expect(gerenciador.limites, isEmpty);
+    });
+
+    test('recusam valor e categoria inválidos', () {
+      final recusa = throwsA(isA<ErroFinanceiro>());
+      expect(() => gerenciador.definirLimite('Lazer', 0), recusa);
+      expect(() => gerenciador.definirLimite('  ', 50), recusa);
+      expect(gerenciador.limites, isEmpty);
+    });
+
+    test('a despesa usa o nome da categoria do limite', () {
+      gerenciador.definirLimite('Pets', 50);
+      expect(despesa(60, 'pets').categoria, 'Pets');
+      expect(gerenciador.excessoDoLimite('Pets'), 10);
+    });
+  });
+
   group('totais', () {
     test('começam zerados', () {
       expect(gerenciador.totalReceitas, 0);
