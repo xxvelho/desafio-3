@@ -1,3 +1,3 @@
 ## 1.0.0
 
-- Initial version.
+- Cofrinho com cadastro, listagem, filtros, edição e remoção de movimentações, limite por categoria e resumo financeiro assíncrono.
