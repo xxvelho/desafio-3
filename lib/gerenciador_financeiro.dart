@@ -1,5 +1,6 @@
 import 'categorias.dart';
 import 'movimentacao.dart';
+import 'resumo_financeiro.dart';
 
 /// Regras do sistema: guarda as movimentações em memória e faz os cálculos.
 class GerenciadorFinanceiro {
@@ -85,6 +86,20 @@ class GerenciadorFinanceiro {
     final ordenados = centavos.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     return {for (final gasto in ordenados) gasto.key: gasto.value / 100};
+  }
+
+  /// Monta o resumo financeiro. A [espera] simula o tempo de uma consulta a um
+  /// servidor ou banco de dados.
+  Future<ResumoFinanceiro> carregarResumo({
+    Duration espera = const Duration(seconds: 2),
+  }) async {
+    await Future.delayed(espera);
+    return ResumoFinanceiro(
+      totalReceitas: totalReceitas,
+      totalDespesas: totalDespesas,
+      saldo: saldo,
+      gastosPorCategoria: gastosPorCategoria(),
+    );
   }
 
   int _centavosDe(TipoMovimentacao tipo) {

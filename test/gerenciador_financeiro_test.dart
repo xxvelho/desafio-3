@@ -150,4 +150,30 @@ void main() {
       expect(gastos['Lazer'], 75);
     });
   });
+
+  group('resumo assíncrono', () {
+    test('só entrega o resultado depois da espera', () async {
+      receita(100);
+      var terminou = false;
+      final futuro = gerenciador
+          .carregarResumo(espera: const Duration(milliseconds: 50))
+          .whenComplete(() => terminou = true);
+
+      expect(terminou, isFalse);
+      await futuro;
+      expect(terminou, isTrue);
+    });
+
+    test('traz os mesmos valores das movimentações', () async {
+      receita(1000);
+      despesa(400, 'Moradia');
+      despesa(100, 'Lazer');
+
+      final resumo = await gerenciador.carregarResumo(espera: Duration.zero);
+      expect(resumo.totalReceitas, 1000);
+      expect(resumo.totalDespesas, 500);
+      expect(resumo.saldo, 500);
+      expect(resumo.gastosPorCategoria, {'Moradia': 400.0, 'Lazer': 100.0});
+    });
+  });
 }
