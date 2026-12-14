@@ -96,6 +96,27 @@ void main() {
     expect(saida.split('>> ').last, isNot(contains('Compra do mês')));
   });
 
+  test('resumo mostra o carregamento antes do resultado', () async {
+    final saida = await executar([
+      ...salario,
+      ...mercado,
+      ...['2', 'Viagem de férias', '1.800', 'Viagem'],
+      '6',
+      '0',
+    ]);
+    final carregando = saida.indexOf('Carregando o resumo financeiro');
+    final resultado = saida.indexOf('RESUMO FINANCEIRO');
+    expect(carregando, isNonNegative);
+    expect(resultado, greaterThan(carregando));
+
+    final resumo = saida.substring(resultado);
+    expect(resumo, matches(r'Receitas +R\$ 2\.000,00'));
+    expect(resumo, matches(r'Despesas +R\$ 2\.150,50'));
+    expect(resumo, matches(r'Saldo +-R\$ 150,50'));
+    expect(resumo, matches(r'Viagem +R\$ 1\.800,00'));
+    expect(resumo, matches(r'Alimentação +R\$ 350,50'));
+  });
+
   test('encerra com mensagem quando a entrada acaba no meio', () async {
     final saida = await executar(['1', 'Pagamento']);
     expect(saida, contains('Entrada encerrada'));

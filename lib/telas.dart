@@ -1,5 +1,6 @@
 import 'formatacao.dart';
 import 'movimentacao.dart';
+import 'resumo_financeiro.dart';
 
 const String nomeDoGerenciador = 'COFRINHO';
 
@@ -20,6 +21,7 @@ void mostrarMenu() {
   print('  3 - 📋 Listar movimentações');
   print('  4 - 🔎 Filtrar movimentações');
   print('  5 - ❌ Remover movimentação');
+  print('  6 - 📊 Ver resumo financeiro');
   print('  0 - 👋 Sair');
   print('------------------------------------------');
 }
@@ -52,6 +54,31 @@ void mostrarMovimentacoes(List<Movimentacao> movimentacoes) {
   print('-' * 78);
   print('Registros: ${movimentacoes.length}');
 }
+
+void mostrarResumo(ResumoFinanceiro resumo) {
+  mostrarTitulo('RESUMO FINANCEIRO');
+  print(_total('Receitas', resumo.totalReceitas));
+  print(_total('Despesas', resumo.totalDespesas));
+  print(_total('Saldo', resumo.saldo));
+  if (resumo.saldo < 0) {
+    print('🔴 Saldo negativo: você gastou mais do que recebeu.');
+  } else if (resumo.saldo > 0) {
+    print('🟢 Saldo positivo: o cofrinho está engordando!');
+  }
+
+  mostrarTitulo('GASTOS POR CATEGORIA');
+  if (resumo.gastosPorCategoria.isEmpty) {
+    print('Nenhuma despesa cadastrada.');
+    return;
+  }
+  resumo.gastosPorCategoria.forEach((categoria, gasto) {
+    print(_total(categoria, gasto));
+  });
+}
+
+/// Nome à esquerda e valor alinhado à direita.
+String _total(String nome, double valor) =>
+    '  ${ajustar(nome, 18)}${formatarReais(valor).padLeft(22)}';
 
 String _linha(
   String id,

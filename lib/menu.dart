@@ -40,6 +40,8 @@ class Menu {
           _filtrar();
         case '5':
           _remover();
+        case '6':
+          await _mostrarResumo();
         default:
           print('⚠️  Opção inválida. Escolha um dos números do menu.');
       }
@@ -142,6 +144,12 @@ class Menu {
       '✅ ${escolhida.tipo.nome} removida. '
       'Saldo atual: ${formatarReais(_gerenciador.saldo)}.',
     );
+  }
+
+  Future<void> _mostrarResumo() async {
+    print('\n⏳ Carregando o resumo financeiro...');
+    final resumo = await _gerenciador.carregarResumo();
+    mostrarResumo(resumo);
   }
 
   /// Avisa e devolve true quando ainda não há nada cadastrado.
