@@ -36,6 +36,10 @@ class Menu {
           _cadastrar(TipoMovimentacao.despesa);
         case '3':
           _listar();
+        case '4':
+          _filtrar();
+        case '5':
+          _remover();
         default:
           print('⚠️  Opção inválida. Escolha um dos números do menu.');
       }
@@ -75,5 +79,85 @@ class Menu {
   void _listar() {
     mostrarTitulo('MOVIMENTAÇÕES');
     mostrarMovimentacoes(_gerenciador.movimentacoes);
+  }
+
+  void _filtrar() {
+    mostrarTitulo('FILTRAR MOVIMENTAÇÕES');
+    if (_semMovimentacoes()) return;
+
+    mostrarOpcoes(['Só receitas', 'Só despesas', 'Por categoria']);
+    print('  0 - Voltar');
+    final opcao = perguntar(
+      'Escolha o filtro: ',
+      (resposta) => lerInteiro(resposta, maximo: 3),
+    );
+
+    switch (opcao) {
+      case 1:
+        _filtrarPorTipo(TipoMovimentacao.receita);
+      case 2:
+        _filtrarPorTipo(TipoMovimentacao.despesa);
+      case 3:
+        _filtrarPorCategoria();
+    }
+  }
+
+  void _filtrarPorTipo(TipoMovimentacao tipo) {
+    mostrarTitulo('${tipo.nome.toUpperCase()}S');
+    mostrarMovimentacoes(_gerenciador.filtrarPorTipo(tipo));
+  }
+
+  void _filtrarPorCategoria() {
+    final opcoes = _gerenciador.categoriasUsadas;
+    print('Categorias com movimentações:');
+    mostrarOpcoes(opcoes);
+    final categoria = perguntar(
+      'Categoria (número ou nome): ',
+      (resposta) => lerCategoria(resposta, opcoes),
+    );
+
+    mostrarTitulo('CATEGORIA: ${categoria.toUpperCase()}');
+    mostrarMovimentacoes(_gerenciador.filtrarPorCategoria(categoria));
+  }
+
+  void _remover() {
+    mostrarTitulo('REMOVER MOVIMENTAÇÃO');
+    if (_semMovimentacoes()) return;
+
+    final escolhida = _escolherMovimentacao('remover');
+    if (escolhida == null) return;
+
+    final confirmou = perguntar(
+      'Remover "${escolhida.descricao}" de ${formatarReais(escolhida.valor)}? '
+      '(S/N) ',
+      lerSimOuNao,
+    );
+    if (!confirmou) {
+      print('Nada foi removido.');
+      return;
+    }
+
+    _gerenciador.remover(escolhida.id);
+    print(
+      '✅ ${escolhida.tipo.nome} removida. '
+      'Saldo atual: ${formatarReais(_gerenciador.saldo)}.',
+    );
+  }
+
+  /// Avisa e devolve true quando ainda não há nada cadastrado.
+  bool _semMovimentacoes() {
+    if (_gerenciador.movimentacoes.isNotEmpty) return false;
+    print('Ainda não há movimentações. Cadastre uma receita ou despesa antes.');
+    return true;
+  }
+
+  /// Mostra a lista e pede um ID até o usuário digitar um que exista.
+  /// Devolve null se ele preferir voltar.
+  Movimentacao? _escolherMovimentacao(String acao) {
+    mostrarMovimentacoes(_gerenciador.movimentacoes);
+    return perguntar('ID para $acao (0 para voltar): ', (resposta) {
+      final id = lerInteiro(resposta);
+      return id == 0 ? null : _gerenciador.buscar(id);
+    });
   }
 }

@@ -57,6 +57,45 @@ void main() {
     expect(saida, contains('Despesa cadastrada com o ID 1'));
   });
 
+  test('filtra por tipo e por categoria', () async {
+    final saida = await executar([
+      ...salario,
+      ...mercado,
+      ...['4', '1'], // receitas
+      ...['4', '2'], // despesas
+      ...['4', '3', 'alimentacao'],
+      ...['4', '3', 'Viagem'],
+      '0',
+    ]);
+    final telas = saida.split('>> ');
+    final receitas = telas.firstWhere((t) => t.startsWith('RECEITAS'));
+    final despesas = telas.firstWhere((t) => t.startsWith('DESPESAS'));
+    final categoria = telas.firstWhere((t) => t.contains(': ALIMENTACAO'));
+    final viagem = telas.firstWhere((t) => t.contains(': VIAGEM'));
+
+    expect(receitas, contains('Pagamento'));
+    expect(receitas, isNot(contains('Compra do mês')));
+    expect(despesas, contains('Compra do mês'));
+    expect(despesas, isNot(contains('Pagamento')));
+    expect(categoria, contains('Registros: 1'));
+    expect(viagem, contains('Nenhuma movimentação encontrada'));
+  });
+
+  test('remove só depois da confirmação e trata ID inexistente', () async {
+    final saida = await executar([
+      ...salario,
+      ...mercado,
+      ...['5', '99', '2', 'n'],
+      ...['5', '2', 's'],
+      '3',
+      '0',
+    ]);
+    expect(saida, contains('Não existe movimentação com o ID 99'));
+    expect(saida, contains('Nada foi removido'));
+    expect(saida, contains('Saldo atual: R\$ 2.000,00'));
+    expect(saida.split('>> ').last, isNot(contains('Compra do mês')));
+  });
+
   test('encerra com mensagem quando a entrada acaba no meio', () async {
     final saida = await executar(['1', 'Pagamento']);
     expect(saida, contains('Entrada encerrada'));

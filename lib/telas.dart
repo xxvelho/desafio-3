@@ -18,6 +18,8 @@ void mostrarMenu() {
   print('  1 - 💰 Cadastrar receita');
   print('  2 - 💸 Cadastrar despesa');
   print('  3 - 📋 Listar movimentações');
+  print('  4 - 🔎 Filtrar movimentações');
+  print('  5 - ❌ Remover movimentação');
   print('  0 - 👋 Sair');
   print('------------------------------------------');
 }
