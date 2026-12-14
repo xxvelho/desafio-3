@@ -1,0 +1,153 @@
+import 'package:desafio_3/desafio_3.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late GerenciadorFinanceiro gerenciador;
+
+  Movimentacao receita(
+    double valor, [
+    String categoria = 'Salário',
+    String descricao = 'Receita de teste',
+  ]) => gerenciador.cadastrar(
+    descricao: descricao,
+    valor: valor,
+    tipo: TipoMovimentacao.receita,
+    categoria: categoria,
+  );
+
+  Movimentacao despesa(
+    double valor, [
+    String categoria = 'Alimentação',
+    String descricao = 'Despesa de teste',
+  ]) => gerenciador.cadastrar(
+    descricao: descricao,
+    valor: valor,
+    tipo: TipoMovimentacao.despesa,
+    categoria: categoria,
+  );
+
+  setUp(() => gerenciador = GerenciadorFinanceiro());
+
+  group('cadastro', () {
+    test('guarda as movimentações com identificadores únicos', () {
+      receita(2000);
+      despesa(150);
+      despesa(80, 'Lazer');
+      expect(gerenciador.movimentacoes.map((m) => m.id), [1, 2, 3]);
+    });
+
+    test('dados inválidos não são guardados nem gastam um id', () {
+      expect(() => despesa(-5), throwsA(isA<ErroFinanceiro>()));
+      expect(() => despesa(5, '  '), throwsA(isA<ErroFinanceiro>()));
+      expect(() => despesa(5, 'Lazer', ''), throwsA(isA<ErroFinanceiro>()));
+      expect(gerenciador.movimentacoes, isEmpty);
+      expect(despesa(5).id, 1);
+    });
+
+    test('a lista não pode ser alterada por fora', () {
+      receita(10);
+      expect(() => gerenciador.movimentacoes.clear(), throwsUnsupportedError);
+    });
+
+    test('a mesma categoria escrita de outro jeito cai no mesmo grupo', () {
+      despesa(10, 'alimentacao');
+      despesa(20, ' ALIMENTAÇÃO ');
+      despesa(5, 'pet  shop');
+      despesa(5, 'Pet Shop');
+      expect(gerenciador.gastosPorCategoria(), {
+        'Alimentação': 30.0,
+        'Pet shop': 10.0,
+      });
+    });
+  });
+
+  group('filtros', () {
+    setUp(() {
+      receita(2000);
+      despesa(150);
+      despesa(80, 'Lazer');
+      receita(100, 'Presente');
+    });
+
+    test('por tipo', () {
+      final receitas = gerenciador.filtrarPorTipo(TipoMovimentacao.receita);
+      final despesas = gerenciador.filtrarPorTipo(TipoMovimentacao.despesa);
+      expect(receitas.map((m) => m.id), [1, 4]);
+      expect(despesas.map((m) => m.id), [2, 3]);
+    });
+
+    test('por categoria, sem diferenciar maiúsculas e acentos', () {
+      expect(gerenciador.filtrarPorCategoria('lazer').single.id, 3);
+      expect(gerenciador.filtrarPorCategoria('SALARIO').single.id, 1);
+      expect(gerenciador.filtrarPorCategoria('Viagem'), isEmpty);
+    });
+
+    test('categorias usadas em ordem alfabética', () {
+      expect(gerenciador.categoriasUsadas, [
+        'Alimentação',
+        'Lazer',
+        'Presente',
+        'Salário',
+      ]);
+    });
+  });
+
+  group('remoção', () {
+    test('atualiza os totais', () {
+      receita(1000);
+      final mercado = despesa(300);
+      despesa(50, 'Lazer');
+
+      expect(gerenciador.remover(mercado.id), same(mercado));
+      expect(gerenciador.totalDespesas, 50);
+      expect(gerenciador.saldo, 950);
+      expect(gerenciador.gastosPorCategoria(), {'Lazer': 50.0});
+    });
+
+    test('avisa quando o identificador não existe', () {
+      receita(1000);
+      expect(() => gerenciador.remover(99), throwsA(isA<ErroFinanceiro>()));
+      expect(gerenciador.movimentacoes.length, 1);
+    });
+
+    test('não reaproveita identificadores', () {
+      receita(10);
+      final segunda = receita(20);
+      gerenciador.remover(segunda.id);
+      expect(receita(30).id, 3);
+    });
+  });
+
+  group('totais', () {
+    test('começam zerados', () {
+      expect(gerenciador.totalReceitas, 0);
+      expect(gerenciador.totalDespesas, 0);
+      expect(gerenciador.saldo, 0);
+      expect(gerenciador.gastosPorCategoria(), isEmpty);
+    });
+
+    test('o saldo pode ficar negativo', () {
+      receita(100);
+      despesa(250.5);
+      expect(gerenciador.saldo, -150.5);
+    });
+
+    test('somam centavos sem erro de arredondamento', () {
+      receita(0.1);
+      receita(0.2);
+      despesa(0.3);
+      expect(gerenciador.totalReceitas, 0.3);
+      expect(gerenciador.saldo, 0);
+    });
+
+    test('gastos por categoria ignoram receitas e vêm do maior ao menor', () {
+      receita(5000, 'Lazer');
+      despesa(50, 'Lazer');
+      despesa(700, 'Moradia');
+      despesa(25, 'Lazer');
+      final gastos = gerenciador.gastosPorCategoria();
+      expect(gastos.keys, ['Moradia', 'Lazer']);
+      expect(gastos['Lazer'], 75);
+    });
+  });
+}
