@@ -65,6 +65,12 @@ class GerenciadorFinanceiro {
     return categorias;
   }
 
+  /// Categorias oferecidas no cadastro: as sugeridas e as criadas pelo usuário.
+  List<String> categoriasPara(TipoMovimentacao tipo) => {
+    ...?categoriasSugeridas[tipo],
+    for (final m in filtrarPorTipo(tipo)) m.categoria,
+  }.toList();
+
   double get totalReceitas => _centavosDe(TipoMovimentacao.receita) / 100;
 
   double get totalDespesas => _centavosDe(TipoMovimentacao.despesa) / 100;

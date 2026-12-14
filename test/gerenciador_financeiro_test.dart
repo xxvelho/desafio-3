@@ -61,6 +61,17 @@ void main() {
     });
   });
 
+  test('categorias do cadastro juntam as sugeridas e as do usuário', () {
+    despesa(10, 'Pets');
+    despesa(10, 'Lazer');
+    receita(10, 'Bolsa');
+
+    final opcoes = gerenciador.categoriasPara(TipoMovimentacao.despesa);
+    expect(opcoes.where((c) => c == 'Lazer').length, 1);
+    expect(opcoes, contains('Pets'));
+    expect(opcoes, isNot(contains('Bolsa')));
+  });
+
   group('filtros', () {
     setUp(() {
       receita(2000);

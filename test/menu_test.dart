@@ -1,0 +1,65 @@
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+/// Executa o programa de verdade, digita as [linhas] e devolve o que apareceu
+/// no terminal. Depois da última linha, a entrada é encerrada (como no Ctrl+D).
+Future<String> executar(List<String> linhas) async {
+  final processo = await Process.start(Platform.resolvedExecutable, [
+    'bin/desafio_3.dart',
+  ]);
+  final saida = processo.stdout.transform(systemEncoding.decoder).join();
+  final erros = processo.stderr.transform(systemEncoding.decoder).join();
+
+  processo.stdin.write(linhas.map((linha) => '$linha\n').join());
+  await processo.stdin.close();
+
+  expect(await processo.exitCode, 0, reason: await erros);
+  return saida;
+}
+
+void main() {
+  const salario = ['1', 'Pagamento', '2.000,00', '1'];
+  const mercado = ['2', 'Compra do mês', '350,50', '1'];
+
+  test('cadastra e lista receitas e despesas', () async {
+    final saida = await executar([...salario, ...mercado, '3', '0']);
+    expect(saida, contains('COFRINHO'));
+    expect(saida, contains('Receita cadastrada com o ID 1'));
+    expect(saida, contains('Despesa cadastrada com o ID 2'));
+    expect(saida, matches(r'1  Receita  Pagamento .* R\$ 2\.000,00'));
+    expect(saida, matches(r'2  Despesa  Compra do mês .* -R\$ 350,50'));
+    expect(saida, contains('Até a próxima'));
+  });
+
+  test('entradas inválidas não encerram o programa', () async {
+    final saida = await executar([
+      'x',
+      '',
+      '2',
+      '', // descrição vazia
+      'Cinema',
+      'abc', // valores inválidos
+      '-10',
+      'Infinity',
+      '40',
+      '', // categorias inválidas
+      '99',
+      'Lazer',
+      '0',
+    ]);
+    expect('Opção inválida'.allMatches(saida).length, 2);
+    expect(saida, contains('Este campo não pode ficar vazio'));
+    expect('Valor inválido'.allMatches(saida).length, 2);
+    expect(saida, contains('maior que zero'));
+    expect(saida, contains('A categoria não pode ficar vazia'));
+    expect(saida, contains('Digite um número de 1 a 6'));
+    expect(saida, contains('Despesa cadastrada com o ID 1'));
+  });
+
+  test('encerra com mensagem quando a entrada acaba no meio', () async {
+    final saida = await executar(['1', 'Pagamento']);
+    expect(saida, contains('Entrada encerrada'));
+    expect(saida, contains('Até a próxima'));
+  });
+}
