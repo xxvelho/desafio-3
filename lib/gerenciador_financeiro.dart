@@ -39,6 +39,27 @@ class GerenciadorFinanceiro {
     throw ErroFinanceiro('Não existe movimentação com o ID $id.');
   }
 
+  /// Altera só os dados informados. O identificador e o tipo não mudam.
+  Movimentacao editar(
+    int id, {
+    String? descricao,
+    double? valor,
+    String? categoria,
+  }) {
+    final atual = buscar(id);
+    final editada = Movimentacao(
+      id: atual.id,
+      descricao: descricao ?? atual.descricao,
+      valor: valor ?? atual.valor,
+      tipo: atual.tipo,
+      categoria: categoria == null
+          ? atual.categoria
+          : _padronizarCategoria(categoria),
+    );
+    _movimentacoes[_movimentacoes.indexOf(atual)] = editada;
+    return editada;
+  }
+
   /// Remove pelo identificador e devolve a movimentação removida.
   Movimentacao remover(int id) {
     final movimentacao = buscar(id);

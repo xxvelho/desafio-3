@@ -20,8 +20,9 @@ void mostrarMenu() {
   print('  2 - 💸 Cadastrar despesa');
   print('  3 - 📋 Listar movimentações');
   print('  4 - 🔎 Filtrar movimentações');
-  print('  5 - ❌ Remover movimentação');
-  print('  6 - 📊 Ver resumo financeiro');
+  print('  5 - 📝 Editar movimentação');
+  print('  6 - ❌ Remover movimentação');
+  print('  7 - 📊 Ver resumo financeiro');
   print('  0 - 👋 Sair');
   print('------------------------------------------');
 }

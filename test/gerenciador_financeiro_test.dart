@@ -129,6 +129,35 @@ void main() {
     });
   });
 
+  group('edição', () {
+    test('muda só o que foi informado e atualiza os totais', () {
+      receita(1000);
+      final original = despesa(300, 'Lazer', 'Cinema');
+      despesa(50);
+
+      final editada = gerenciador.editar(original.id, valor: 120);
+      expect(editada.id, original.id);
+      expect(editada.descricao, 'Cinema');
+      expect(editada.categoria, 'Lazer');
+      expect(editada.tipo, TipoMovimentacao.despesa);
+      expect(gerenciador.saldo, 830);
+      expect(gerenciador.movimentacoes.map((m) => m.id), [1, 2, 3]);
+
+      gerenciador.editar(original.id, categoria: 'alimentacao');
+      expect(gerenciador.gastosPorCategoria(), {'Alimentação': 170.0});
+    });
+
+    test('dados inválidos não alteram a movimentação', () {
+      final original = despesa(300);
+      final recusa = throwsA(isA<ErroFinanceiro>());
+      expect(() => gerenciador.editar(1, descricao: ' '), recusa);
+      expect(() => gerenciador.editar(1, valor: 0), recusa);
+      expect(() => gerenciador.editar(1, categoria: ''), recusa);
+      expect(() => gerenciador.editar(99, valor: 10), recusa);
+      expect(gerenciador.movimentacoes.single, same(original));
+    });
+  });
+
   group('totais', () {
     test('começam zerados', () {
       expect(gerenciador.totalReceitas, 0);

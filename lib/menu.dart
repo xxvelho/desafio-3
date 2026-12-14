@@ -39,8 +39,10 @@ class Menu {
         case '4':
           _filtrar();
         case '5':
-          _remover();
+          _editar();
         case '6':
+          _remover();
+        case '7':
           await _mostrarResumo();
         default:
           print('⚠️  Opção inválida. Escolha um dos números do menu.');
@@ -121,6 +123,47 @@ class Menu {
     mostrarTitulo('CATEGORIA: ${categoria.toUpperCase()}');
     mostrarMovimentacoes(_gerenciador.filtrarPorCategoria(categoria));
   }
+
+  void _editar() {
+    mostrarTitulo('EDITAR MOVIMENTAÇÃO');
+    if (_semMovimentacoes()) return;
+
+    final atual = _escolherMovimentacao('editar');
+    if (atual == null) return;
+
+    print('Aperte Enter para manter o que está entre colchetes.');
+    final descricao = perguntar(
+      'Descrição [${atual.descricao}]: ',
+      _opcional(lerTexto),
+    );
+    final valor = perguntar(
+      'Valor [${formatarReais(atual.valor)}]: ',
+      _opcional(lerValor),
+    );
+
+    final opcoes = _gerenciador.categoriasPara(atual.tipo);
+    print('Categorias:');
+    mostrarOpcoes(opcoes);
+    final categoria = perguntar(
+      'Categoria [${atual.categoria}]: ',
+      _opcional((resposta) => lerCategoria(resposta, opcoes)),
+    );
+
+    final editada = _gerenciador.editar(
+      atual.id,
+      descricao: descricao,
+      valor: valor,
+      categoria: categoria,
+    );
+    print(
+      '✅ ${editada.tipo.nome} ${editada.id} atualizada: ${editada.descricao}, '
+      '${formatarReais(editada.valor)} em ${editada.categoria}.',
+    );
+  }
+
+  /// Aceita também uma resposta vazia, que devolve null.
+  T? Function(String) _opcional<T>(T Function(String) converter) =>
+      (resposta) => resposta.isEmpty ? null : converter(resposta);
 
   void _remover() {
     mostrarTitulo('REMOVER MOVIMENTAÇÃO');

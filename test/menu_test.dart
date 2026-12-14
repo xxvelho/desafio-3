@@ -85,8 +85,8 @@ void main() {
     final saida = await executar([
       ...salario,
       ...mercado,
-      ...['5', '99', '2', 'n'],
-      ...['5', '2', 's'],
+      ...['6', '99', '2', 'n'],
+      ...['6', '2', 's'],
       '3',
       '0',
     ]);
@@ -101,7 +101,7 @@ void main() {
       ...salario,
       ...mercado,
       ...['2', 'Viagem de férias', '1.800', 'Viagem'],
-      '6',
+      '7',
       '0',
     ]);
     final carregando = saida.indexOf('Carregando o resumo financeiro');
@@ -115,6 +115,21 @@ void main() {
     expect(resumo, matches(r'Saldo +-R\$ 150,50'));
     expect(resumo, matches(r'Viagem +R\$ 1\.800,00'));
     expect(resumo, matches(r'Alimentação +R\$ 350,50'));
+  });
+
+  test('edita e mantém o que ficou em branco', () async {
+    final saida = await executar([
+      ...mercado,
+      ...['5', '1', '', 'abc', '400', ''],
+      '3',
+      '0',
+    ]);
+    expect(saida, contains('Valor inválido'));
+    expect(
+      saida,
+      contains('Despesa 1 atualizada: Compra do mês, R\$ 400,00 em'),
+    );
+    expect(saida.split('>> ').last, contains('-R\$ 400,00'));
   });
 
   test('encerra com mensagem quando a entrada acaba no meio', () async {
