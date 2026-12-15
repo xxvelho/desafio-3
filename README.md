@@ -27,6 +27,10 @@ As movimentações ficam na memória: ao sair do programa, elas são apagadas.
   Lazer                          R$ 100,00
 ```
 
+## Demonstração
+
+🎬 [Assista ao vídeo de demonstração](video_demonstracao.mp4) com o programa em execução no terminal.
+
 ## Como executar
 
 É preciso ter o [Dart SDK](https://dart.dev/get-dart) 3.8 ou mais recente. Dentro da pasta do projeto:
